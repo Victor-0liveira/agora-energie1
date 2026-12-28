@@ -114,6 +114,16 @@ class MarcheEnergieTest {
         assertThrows(OffreInvalideException.class, () -> marche.retirerOffre(null));
     }
 
+    @Test
+    void onRetrouveUneOffreDuCarnetParSonIdentifiant() throws OffreInvalideException {
+        Offre v = vente(alice, 10, 0.10);
+        Offre a = achat(bruno, 4, 0.20);
+
+        assertSame(v, marche.trouverOffre(v.getId()).orElseThrow());
+        assertSame(a, marche.trouverOffre(a.getId()).orElseThrow());
+        assertTrue(marche.trouverOffre("inconnue").isEmpty());
+    }
+
     // --- Appariement ---
 
     @Test

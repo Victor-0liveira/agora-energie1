@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * Marché interne de la communauté : carnet d'ordres et appariement.
@@ -211,6 +213,18 @@ public class MarcheEnergie {
      */
     public List<Offre> getOffresAchat() {
         return achats.stream().sorted(ACHATS_LES_PLUS_OFFRANTS).toList();
+    }
+
+    /**
+     * Cherche une offre du carnet par son identifiant.
+     *
+     * @param id identifiant de l'offre recherchée
+     * @return l'offre si elle est dans le carnet, sinon un résultat vide
+     */
+    public Optional<Offre> trouverOffre(String id) {
+        return Stream.concat(ventes.stream(), achats.stream())
+                .filter(offre -> offre.getId().equals(id))
+                .findFirst();
     }
 
     /**
