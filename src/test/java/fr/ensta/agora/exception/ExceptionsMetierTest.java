@@ -27,6 +27,7 @@ class ExceptionsMetierTest {
         assertEquals(20.0, e.getMontantRequis(), DELTA);
         assertEquals(7.5, e.getMontantManquant(), DELTA);
         assertTrue(e.getMessage().startsWith("Solde insuffisant"));
+        assertTrue(e.getMessage().contains("12,50 EUR disponibles"));
     }
 
     @Test

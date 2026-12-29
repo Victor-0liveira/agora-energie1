@@ -124,5 +124,6 @@ class TransactionTest {
         assertTrue(t.toString().contains("acheteur"));
         assertTrue(t.toString().contains("PROPOSEE"));
         assertTrue(t.toString().contains(t.getId()));
+        assertTrue(t.toString().contains("8,00 kWh"));
     }
 }

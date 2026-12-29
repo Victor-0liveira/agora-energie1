@@ -1,5 +1,7 @@
 package fr.ensta.agora.exception;
 
+import java.util.Locale;
+
 /**
  * Levée lorsqu'un flux d'énergie dépasse la capacité de transit de la zone
  * réseau (transformateur local).
@@ -21,7 +23,7 @@ public class CapaciteReseauDepasseeException extends ExceptionMetier {
      * @param capaciteDisponible capacité encore disponible, en kWh
      */
     public CapaciteReseauDepasseeException(double fluxDemande, double capaciteDisponible) {
-        super(String.format("Capacité réseau dépassée : %.2f kWh demandés pour %.2f kWh disponibles",
+        super(String.format(Locale.FRANCE, "Capacité réseau dépassée : %.2f kWh demandés pour %.2f kWh disponibles",
                 fluxDemande, capaciteDisponible));
         this.fluxDemande = fluxDemande;
         this.capaciteDisponible = capaciteDisponible;

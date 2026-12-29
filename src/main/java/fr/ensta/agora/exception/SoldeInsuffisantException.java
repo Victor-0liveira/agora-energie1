@@ -1,5 +1,7 @@
 package fr.ensta.agora.exception;
 
+import java.util.Locale;
+
 /**
  * Levée lorsqu'un membre n'a pas un solde suffisant pour payer une opération.
  */
@@ -20,7 +22,7 @@ public class SoldeInsuffisantException extends ExceptionMetier {
      * @param montantRequis   montant nécessaire pour l'opération, en euros
      */
     public SoldeInsuffisantException(double soldeDisponible, double montantRequis) {
-        super(String.format("Solde insuffisant : %.2f EUR disponibles pour %.2f EUR requis",
+        super(String.format(Locale.FRANCE, "Solde insuffisant : %.2f EUR disponibles pour %.2f EUR requis",
                 soldeDisponible, montantRequis));
         this.soldeDisponible = soldeDisponible;
         this.montantRequis = montantRequis;
