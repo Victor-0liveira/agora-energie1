@@ -2,6 +2,7 @@ package fr.ensta.agora.marche;
 
 import fr.ensta.agora.exception.OffreInvalideException;
 import java.time.LocalDateTime;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -163,7 +164,7 @@ public class Offre {
 
     @Override
     public String toString() {
-        return String.format("%s %s %.2f kWh à %.4f EUR/kWh (%s)",
+        return String.format(Locale.FRANCE, "%s %s %.2f kWh à %.4f EUR/kWh (%s)",
                 id, type, quantiteRestante, prixLimite, auteur.getId());
     }
 }

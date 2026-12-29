@@ -1,6 +1,7 @@
 package fr.ensta.agora.marche;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -175,7 +176,7 @@ public class Transaction {
 
     @Override
     public String toString() {
-        return String.format("%s %s : %s vend %.2f kWh à %s pour %.4f EUR/kWh [%s]",
+        return String.format(Locale.FRANCE, "%s %s : %s vend %.2f kWh à %s pour %.4f EUR/kWh [%s]",
                 id, horodatage, vendeur.getId(), quantite, acheteur.getId(), prixUnitaire, statut);
     }
 }
