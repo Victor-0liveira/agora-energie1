@@ -1,10 +1,10 @@
-package fr.ensta.agora.contrat;
+package fr.agoraenergie.marche;
 
 import java.time.LocalDateTime;
 
 /**
  * Contrat variable : le kWh est facturé au prix du marché, augmenté d'une
- * marge du fournisseur.
+ * marge.
  */
 public class ContratVariable extends Contrat {
 
@@ -17,8 +17,7 @@ public class ContratVariable extends Contrat {
      * @param dateDebut début de validité
      * @param dateFin   fin de validité
      * @param marge     marge ajoutée au prix du marché (0,10 = 10 %)
-     * @throws IllegalArgumentException si la marge est négative ou si les
-     *                                  paramètres du contrat sont invalides
+     * @throws IllegalArgumentException si la marge est négative
      */
     public ContratVariable(String id, LocalDateTime dateDebut, LocalDateTime dateFin,
                            double marge) {
@@ -33,19 +32,13 @@ public class ContratVariable extends Contrat {
      * Facture au prix du marché augmenté de la marge.
      */
     @Override
-    protected double calculerMontant(double quantite, double prixMarche) {
+    public double calculerFacture(double quantite, double prixMarche) {
+        verifierValeurs(quantite, prixMarche);
         return quantite * prixMarche * (1 + marge);
     }
 
-    @Override
-    public String getLibelle() {
-        return "Contrat variable";
-    }
-
     /**
-     * Retourne la marge appliquée au prix du marché.
-     *
-     * @return la marge (0,10 = 10 %)
+     * @return la marge appliquée au prix du marché (0,10 = 10 %)
      */
     public double getMarge() {
         return marge;

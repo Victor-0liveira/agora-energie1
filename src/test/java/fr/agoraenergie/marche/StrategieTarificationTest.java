@@ -1,28 +1,33 @@
-package fr.ensta.agora.marche.tarification;
+package fr.agoraenergie.marche;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import fr.agoraenergie.modele.membre.MembreCommunaute;
+import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 
 /** Tests des trois stratégies de tarification du marché. */
-class StrategiesTarificationTest {
+class StrategieTarificationTest {
 
     private static final double DELTA = 1e-9;
+    private static final LocalDateTime DATE = LocalDateTime.of(2027, 1, 1, 12, 0);
 
-    private static ContexteTarification contexte(double offre, double demande) {
-        return new ContexteTarification(0.10, 0.20, offre, demande);
+    private final Offre vente = offre(TypeOffre.VENTE, 0.10);
+    private final Offre achat = offre(TypeOffre.ACHAT, 0.20);
+
+    private static Offre offre(TypeOffre type, double prix) {
+        return new Offre(new MembreCommunaute() { }, type, 10, prix, DATE);
     }
 
     // --- Prix fixe communautaire ---
 
     @Test
-    void lePrixFixeIgnoreLeContexte() {
+    void lePrixFixeIgnoreLesOffresEtLeMarche() {
         PrixFixeCommunautaire strategie = new PrixFixeCommunautaire(0.15);
 
-        assertEquals(0.15, strategie.calculerPrixUnitaire(contexte(10, 90)), DELTA);
-        assertEquals(0.15, strategie.calculerPrixUnitaire(contexte(90, 10)), DELTA);
+        assertEquals(0.15, strategie.calculerPrix(vente, achat, 0.2), DELTA);
+        assertEquals(0.15, strategie.calculerPrix(vente, achat, 5), DELTA);
         assertEquals(0.15, strategie.getPrixKWh(), DELTA);
     }
 
@@ -36,17 +41,22 @@ class StrategiesTarificationTest {
 
     @Test
     void lEnchereDonneLeMilieuDesDeuxPrix() {
-        TarificationEnchere strategie = new TarificationEnchere();
-
-        assertEquals(0.15, strategie.calculerPrixUnitaire(contexte(50, 50)), DELTA);
+        assertEquals(0.15, new Enchere().calculerPrix(vente, achat, 1), DELTA);
     }
 
     @Test
     void lEnchereAvecPrixIdentiquesDonneCePrix() {
-        TarificationEnchere strategie = new TarificationEnchere();
-        ContexteTarification c = new ContexteTarification(0.12, 0.12, 50, 50);
+        Offre memePrix = offre(TypeOffre.ACHAT, 0.10);
 
-        assertEquals(0.12, strategie.calculerPrixUnitaire(c), DELTA);
+        assertEquals(0.10, new Enchere().calculerPrix(vente, memePrix, 1), DELTA);
+    }
+
+    @Test
+    void lEnchereNeDependPasDuRatio() {
+        Enchere strategie = new Enchere();
+
+        assertEquals(strategie.calculerPrix(vente, achat, 0.1),
+                strategie.calculerPrix(vente, achat, 10), DELTA);
     }
 
     // --- Tarification dynamique ---
@@ -55,38 +65,49 @@ class StrategiesTarificationTest {
     void lePrixDynamiqueVautLePrixDeBaseALEquilibre() {
         TarificationDynamique strategie = new TarificationDynamique(0.15, 0.05, 0.30, 0.5);
 
-        assertEquals(0.15, strategie.calculerPrixUnitaire(contexte(50, 50)), DELTA);
+        assertEquals(0.15, strategie.calculerPrix(vente, achat, 1), DELTA);
     }
 
     @Test
     void lePrixDynamiqueMonteQuandLaDemandeDepasseLOffre() {
         TarificationDynamique strategie = new TarificationDynamique(0.15, 0.05, 0.30, 0.5);
 
-        // déséquilibre = (75 - 25) / 100 = 0,5 ; prix = 0,15 * (1 + 0,5 * 0,5)
-        assertEquals(0.1875, strategie.calculerPrixUnitaire(contexte(25, 75)), DELTA);
+        // offre 25, demande 75 : ratio 1/3, déséquilibre 0,5 ; prix = 0,15 * 1,25
+        assertEquals(0.1875, strategie.calculerPrix(vente, achat, 25.0 / 75.0), DELTA);
     }
 
     @Test
     void lePrixDynamiqueBaisseQuandLOffreDepasseLaDemande() {
         TarificationDynamique strategie = new TarificationDynamique(0.15, 0.05, 0.30, 0.5);
 
-        // déséquilibre = (25 - 75) / 100 = -0,5 ; prix = 0,15 * (1 - 0,25)
-        assertEquals(0.1125, strategie.calculerPrixUnitaire(contexte(75, 25)), DELTA);
+        // offre 75, demande 25 : ratio 3, déséquilibre -0,5 ; prix = 0,15 * 0,75
+        assertEquals(0.1125, strategie.calculerPrix(vente, achat, 3), DELTA);
     }
 
     @Test
     void lePrixDynamiqueEstBorneParLePlafondEtLePlancher() {
         TarificationDynamique strategie = new TarificationDynamique(0.15, 0.10, 0.20, 2.0);
 
-        assertEquals(0.20, strategie.calculerPrixUnitaire(contexte(0, 100)), DELTA);
-        assertEquals(0.10, strategie.calculerPrixUnitaire(contexte(100, 0)), DELTA);
+        assertEquals(0.20, strategie.calculerPrix(vente, achat, 0), DELTA);
+        assertEquals(0.10, strategie.calculerPrix(vente, achat, 100), DELTA);
     }
 
     @Test
-    void lePrixDynamiqueVautLePrixDeBaseSurUnMarcheVide() {
+    void lePrixDynamiqueGereUneDemandeNulle() {
         TarificationDynamique strategie = new TarificationDynamique(0.15, 0.05, 0.30, 0.5);
 
-        assertEquals(0.15, strategie.calculerPrixUnitaire(contexte(0, 0)), DELTA);
+        // offre sans demande : ratio infini, déséquilibre -1 ; prix = 0,15 * 0,5
+        assertEquals(0.075, strategie.calculerPrix(vente, achat, Double.POSITIVE_INFINITY), DELTA);
+        // marché vide : 0 / 0, on garde le prix de base
+        assertEquals(0.15, strategie.calculerPrix(vente, achat, Double.NaN), DELTA);
+    }
+
+    @Test
+    void lePrixDynamiqueRefuseUnRatioNegatif() {
+        TarificationDynamique strategie = new TarificationDynamique(0.15, 0.05, 0.30, 0.5);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> strategie.calculerPrix(vente, achat, -1));
     }
 
     @Test
@@ -117,18 +138,21 @@ class StrategiesTarificationTest {
                 () -> new TarificationDynamique(0.15, 0.05, 0.30, Double.NaN));
     }
 
-    // --- Polymorphisme ---
+    // --- Avec le marché ---
 
     @Test
-    void chaqueStrategieAUnNomLisible() {
-        StrategieTarification[] strategies = {
-            new PrixFixeCommunautaire(0.15),
-            new TarificationEnchere(),
-            new TarificationDynamique(0.15, 0.05, 0.30, 0.5)
-        };
+    void leMarcheUtiliseLaStrategieQuOnLuiDonne() throws Exception {
+        MembreCommunaute vendeur = new MembreCommunaute() { };
+        MembreCommunaute acheteur = new MembreCommunaute() { };
+        acheteur.crediter(10);
+        MarcheEnergie marche = new MarcheEnergie(new Enchere(),
+                new fr.agoraenergie.reseau.ZoneReseau(100));
+        marche.proposerOffre(new Offre(vendeur, TypeOffre.VENTE, 10, 0.10, DATE));
+        marche.proposerOffre(new Offre(acheteur, TypeOffre.ACHAT, 10, 0.20, DATE));
 
-        for (StrategieTarification strategie : strategies) {
-            assertFalse(strategie.getNom().isBlank());
-        }
+        Transaction transaction = marche.apparier(DATE).get(0);
+
+        assertEquals(0.15, transaction.getPrixUnitaire(), DELTA);
+        assertEquals(StatutTransaction.EXECUTEE, transaction.getStatut());
     }
 }

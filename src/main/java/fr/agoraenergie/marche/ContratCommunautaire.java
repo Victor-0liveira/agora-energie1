@@ -1,11 +1,10 @@
-package fr.ensta.agora.contrat;
+package fr.agoraenergie.marche;
 
 import java.time.LocalDateTime;
 
 /**
- * Contrat communautaire : le membre bénéficie d'une remise sur le prix du
- * marché et paie en échange une contribution fixe à la communauté sur chaque
- * facture.
+ * Contrat communautaire : le membre a une remise sur le prix du marché et
+ * paie une contribution fixe à la communauté sur chaque facture.
  */
 public class ContratCommunautaire extends Contrat {
 
@@ -21,10 +20,8 @@ public class ContratCommunautaire extends Contrat {
      * @param remise       remise sur le prix du marché, entre 0 et 1
      *                     (0,20 = 20 %)
      * @param contribution somme fixe ajoutée à chaque facture, en euros
-     * @throws IllegalArgumentException si la remise n'est pas entre 0 et 1,
-     *                                  si la contribution est négative ou si
-     *                                  les paramètres du contrat sont
-     *                                  invalides
+     * @throws IllegalArgumentException si la remise n'est pas entre 0 et 1 ou
+     *                                  si la contribution est négative
      */
     public ContratCommunautaire(String id, LocalDateTime dateDebut, LocalDateTime dateFin,
                                 double remise, double contribution) {
@@ -43,28 +40,20 @@ public class ContratCommunautaire extends Contrat {
      * Facture au prix du marché diminué de la remise, plus la contribution.
      */
     @Override
-    protected double calculerMontant(double quantite, double prixMarche) {
+    public double calculerFacture(double quantite, double prixMarche) {
+        verifierValeurs(quantite, prixMarche);
         return quantite * prixMarche * (1 - remise) + contribution;
     }
 
-    @Override
-    public String getLibelle() {
-        return "Contrat communautaire";
-    }
-
     /**
-     * Retourne la remise appliquée au prix du marché.
-     *
-     * @return la remise (0,20 = 20 %)
+     * @return la remise appliquée au prix du marché (0,20 = 20 %)
      */
     public double getRemise() {
         return remise;
     }
 
     /**
-     * Retourne la contribution fixe par facture.
-     *
-     * @return la contribution, en euros
+     * @return la contribution fixe par facture, en euros
      */
     public double getContribution() {
         return contribution;

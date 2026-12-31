@@ -1,4 +1,4 @@
-package fr.ensta.agora.contrat;
+package fr.agoraenergie.marche;
 
 import java.time.LocalDateTime;
 
@@ -16,9 +16,8 @@ public class ContratFixe extends Contrat {
      * @param id        identifiant du contrat
      * @param dateDebut début de validité
      * @param dateFin   fin de validité
-     * @param prixKWh   prix garanti, en EUR/kWh
-     * @throws IllegalArgumentException si le prix est négatif ou si les
-     *                                  paramètres du contrat sont invalides
+     * @param prixKWh   prix garanti, en euros par kWh
+     * @throws IllegalArgumentException si le prix est négatif
      */
     public ContratFixe(String id, LocalDateTime dateDebut, LocalDateTime dateFin, double prixKWh) {
         super(id, dateDebut, dateFin);
@@ -32,19 +31,13 @@ public class ContratFixe extends Contrat {
      * Facture au prix garanti, sans tenir compte du marché.
      */
     @Override
-    protected double calculerMontant(double quantite, double prixMarche) {
+    public double calculerFacture(double quantite, double prixMarche) {
+        verifierValeurs(quantite, prixMarche);
         return quantite * prixKWh;
     }
 
-    @Override
-    public String getLibelle() {
-        return "Contrat fixe";
-    }
-
     /**
-     * Retourne le prix garanti.
-     *
-     * @return le prix, en EUR/kWh
+     * @return le prix garanti, en euros par kWh
      */
     public double getPrixKWh() {
         return prixKWh;
